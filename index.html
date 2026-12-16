@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090a">
+<title>Статистика ЛЮБОВЬ ХРИСТА</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Unbounded:wght@300;400;500;600&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+  /* Золотое сечение: φ = 1.618. Отступы, размеры и скругления — числа Фибоначчи 5·8·13·21·34·55·89,
+     шрифты 13 → 21 → 34 (шаг φ), межстрочный интервал 1.618, ширина страницы 610 (число Фибоначчи) */
+  :root{--phi:1.618;--s1:5px;--s2:8px;--s3:13px;--s4:21px;--s5:34px;--s6:55px;--s7:89px;
+    --t1:13px;--t2:21px;--t3:34px;--tb:16px;
+    --acc:#ff6fb7;--acc2:#e0399c;--accd:#2a0518;--ink:#f1f4ea;--mut:#8a927c;--line:rgba(255,255,255,.09);--bg:#07090a;--card:rgba(255,255,255,.045);--warn:#ff8a73}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Manrope",-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.02em;line-height:var(--phi);background:var(--bg);color:var(--ink);font-size:var(--tb);min-height:100vh;
+    background-image:radial-gradient(ellipse 61.8% 38.2% at 50% -8%,rgba(255,80,170,.40),transparent 70%),radial-gradient(ellipse 38.2% 23.6% at 100% 100%,rgba(200,60,160,.16),transparent 70%);background-attachment:fixed}
+  header{padding:var(--s5) var(--s3) var(--s3);text-align:center}
+  header h1{font-family:"Unbounded","Arial Black",sans-serif;font-weight:500;font-size:var(--t2);line-height:1.3;letter-spacing:.08em;text-transform:uppercase;margin:0;display:inline-flex;align-items:center;justify-content:center;text-align:center;gap:var(--s3)}
+  header h1:before{content:"✦";color:var(--acc);font-size:var(--t2);text-shadow:0 0 var(--s3) var(--acc)}
+  header small{display:block;margin-top:var(--s2);color:var(--mut);font-size:var(--t1);letter-spacing:.2em;text-transform:uppercase}
+  main{max-width:610px;margin:0 auto;padding:var(--s3)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--s4);padding:var(--s4);margin-bottom:var(--s4);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 var(--s3) var(--s5) rgba(0,0,0,.35)}
+  .chips{display:flex;gap:var(--s2);flex-wrap:wrap}
+  .chip{font-family:"Unbounded",sans-serif;letter-spacing:.05em;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.04);border-radius:999px;height:var(--s5);min-height:0;padding:0 var(--s4);font-size:var(--t1);cursor:pointer;transition:.2s;display:inline-flex;align-items:center;line-height:1}
+  .chip:hover{border-color:rgba(255,111,183,.5)}
+  .chip.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accd);border-color:transparent;font-weight:600;box-shadow:0 0 var(--s4) rgba(255,111,183,.35)}
+  .chip.add{border-style:dashed;color:var(--mut)}
+  label{display:block;font-size:var(--t1);font-family:"Unbounded",sans-serif;color:var(--mut);margin:var(--s3) 0 var(--s2);text-transform:uppercase;letter-spacing:.14em;line-height:1.3}
+  input[type=text],input[type=date],input[type=number],select,textarea{width:100%;min-height:var(--s6);padding:var(--s3) var(--s4);border:1px solid var(--line);border-radius:var(--s3);font-size:var(--tb);background:rgba(255,255,255,.05);color:var(--ink);font-family:inherit;outline:none;transition:.2s;color-scheme:dark}
+  textarea{min-height:var(--s7)}
+  input:focus,select:focus,textarea:focus{border-color:rgba(255,111,183,.6);box-shadow:0 0 0 3px rgba(255,111,183,.12)}
+  select option{background:#14181a}
+  .row{display:flex;gap:var(--s3);flex-wrap:wrap}.row>*{flex:1 1 130px}.row>*:nth-child(2){flex:1.618 1 210px}
+  .person{display:flex;align-items:center;gap:var(--s3);min-height:var(--s6);padding:var(--s2) var(--s3);border-radius:var(--s3);margin-bottom:var(--s1);cursor:pointer;user-select:none;transition:.15s}
+  .person:hover{background:rgba(255,255,255,.04)}
+  .person button.link{white-space:nowrap;flex:none;font-size:var(--t1);padding:var(--s1) var(--s2)}
+  .person .n{flex:1 1 0;min-width:0;letter-spacing:.04em;font-weight:500}.person .tag{font-size:var(--t1);color:var(--mut)}
+  .person.sel{background:rgba(255,111,183,.12);box-shadow:inset 0 0 0 1px rgba(255,111,183,.35)}
+  h3{font-family:"Unbounded",sans-serif;margin:0 0 var(--s3);font-size:var(--t1);font-weight:500;color:var(--acc);text-transform:uppercase;letter-spacing:.14em;line-height:1.3}
+  button{font-family:"Unbounded","Manrope",sans-serif;font-size:var(--t1);letter-spacing:.06em;font-weight:500;border:0;border-radius:var(--s3);min-height:var(--s6);padding:0 var(--s4);cursor:pointer;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--accd);box-shadow:0 0 var(--s4) rgba(255,111,183,.25);transition:.2s}
+  button:hover{filter:brightness(1.08)}
+  button.sec{background:rgba(255,255,255,.05);color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:500}
+  button.link{font-family:"Manrope",sans-serif;letter-spacing:.04em;background:none;color:var(--acc);min-height:var(--s5);padding:0 var(--s2);text-decoration:none;font-size:var(--t1);box-shadow:none;font-weight:500}
+  button.link.onl{background:rgba(255,111,183,.2);border-radius:999px;color:#fff;min-height:var(--s4)}
+  .datebox{position:relative}
+  .datebox input{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none}
+  .datebtn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:var(--s6);padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--s3);background:rgba(255,255,255,.05);color:var(--ink);font-family:"Manrope",sans-serif;font-size:var(--tb);font-weight:500;letter-spacing:.04em;box-shadow:none}
+  .card:has(#cfg){position:relative}
+  .top{min-height:var(--s5);display:flex;align-items:center;margin:calc(-1*var(--s3)) 0 var(--s4)}
+  #cfg{position:absolute;top:var(--s2);right:var(--s2)}
+  #cfg,#cfg:hover{background:none;border:0;box-shadow:none;filter:none}
+  #cfg svg{transition:transform .5s,color .2s}
+  #cfg:hover svg{transform:rotate(60deg);color:var(--acc)}
+  button.small{width:var(--s5);height:var(--s5);min-height:0;padding:0;line-height:0;color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .lh{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+  .lh h3{margin:0}
+  .lh .arr{color:var(--acc);font-size:var(--t2)}
+  .pills{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+  .pill{background:rgba(255,111,183,.14);border:1px solid rgba(255,111,183,.35);border-radius:999px;padding:var(--s1) var(--s3);font-size:var(--t1)}
+  optgroup{color:var(--mut)}
+  button.danger{background:transparent;color:var(--warn);border:1px solid rgba(255,138,115,.4);box-shadow:none}
+  .out{white-space:pre-wrap;background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:var(--s3);padding:var(--s4);font-family:ui-monospace,Menlo,monospace;font-size:var(--t1);min-height:var(--s6);color:#ffd3ec}
+  .cnt{white-space:nowrap}
+  .cnt+span{display:flex;flex-wrap:wrap;justify-content:flex-end}
+  .cnt{font-family:"Unbounded",sans-serif;font-size:var(--t1);font-weight:500;color:var(--acc)}
+  .mut{color:var(--mut);font-size:var(--t1)}
+  p{margin:var(--s3) 0 0}
+  summary{cursor:pointer}
+  .check{display:flex;align-items:center;gap:var(--s3);margin:var(--s3) 0;font-size:var(--tb);color:var(--ink);text-transform:none;letter-spacing:0;font-family:"Manrope",sans-serif}
+  dialog{border:1px solid var(--line);border-radius:var(--s4);padding:var(--s4);width:min(92vw,377px);background:#0f1311;color:var(--ink)}
+  dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+  .person input,.check input{appearance:none;-webkit-appearance:none;width:var(--s4);height:var(--s4);min-width:var(--s4);min-height:0;padding:0;margin:0;flex:none;border-radius:50%;
+    border:2px solid rgba(255,255,255,.28);background:transparent;position:relative;cursor:pointer;transition:border-color .25s,transform .25s,box-shadow .25s}
+  .person input::after,.check input::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb3dc,var(--acc2));
+    transform:scale(0);opacity:0;transition:transform .35s cubic-bezier(.34,1.8,.5,1),opacity .2s}
+  .person:hover input,.check input:hover{border-color:var(--acc)}
+  .person input:checked,.check input:checked{border-color:var(--acc);box-shadow:0 0 var(--s3) rgba(255,111,183,.55)}
+  .person input:checked::after,.check input:checked::after{transform:scale(1);opacity:1}
+  .person.pop input:checked{animation:ring .55s ease-out}
+  .person.pop input:checked::after{animation:dot .45s cubic-bezier(.34,1.8,.5,1)}
+  @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,111,183,.8)}100%{box-shadow:0 0 var(--s3) var(--s3) rgba(255,111,183,0)}}
+  @keyframes dot{0%{transform:scale(0)}100%{transform:scale(1)}}
+  body.nochurch #chipsCard,body.nochurch #app,body.nochurch #churchCard{display:none}
+  .stack{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
+  [hidden]{display:none!important}
+  .toast{position:fixed;bottom:var(--s5);left:50%;transform:translateX(-50%);background:var(--acc);color:var(--accd);font-weight:600;padding:var(--s3) var(--s4);border-radius:999px;opacity:0;transition:.3s;pointer-events:none;box-shadow:0 0 var(--s5) rgba(255,111,183,.4)}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+<header><h1>Статистика ЛЮБОВЬ ХРИСТА</h1><small id="clock">отчет по горницам для бота</small></header>
+<main>
+  <div class="card" id="chipsCard"><div class="top"><span class="mut" id="curName"></span><button type="button" class="sec small" id="cfg" aria-label="Настройки горницы" title="Настройки горницы"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div><div class="chips" id="chips"></div></div>
+  <div id="app"></div>
+  <div class="card" id="churchCard">
+    <h3>Церковь: <span id="churchName"></span></h3>
+    <button id="shareBtn" style="width:100%">Скопировать ссылку доступа</button>
+    <p class="mut">У кого есть эта ссылка, тот видит базу этой церкви и может ее менять: добавлять людей и горницы. Отметки и отчеты у каждого свои.</p>
+    <div id="known" class="stack"></div>
+    <div id="oldBox"></div>
+    <button class="sec" id="newChurch" style="width:100%;margin-top:var(--s3)">+ Другая церковь</button>
+  </div>
+  <section class="card" id="start" hidden>
+    <h3>С какой вы церкви?</h3>
+    <p class="mut" style="margin-top:0">Если вам прислали ссылку, просто откройте ее. Чтобы завести новую базу, впишите город.</p>
+    <label>Город</label><input type="text" id="city" placeholder="Например, Иркутск" autocomplete="off">
+    <button id="cityGo" style="width:100%;margin-top:var(--s3)">Создать базу</button>
+    <p class="mut" id="startMsg"></p>
+    <div id="startKnown" class="stack"></div>
+    <button class="link" id="startBack" hidden>назад</button>
+  </section>
+</main>
+
+<dialog id="dlgHorn"><form method="dialog" id="fHorn">
+  <h3 id="hTitle">Горница</h3>
+  <label>Название</label><input type="text" id="hName" required>
+  <label>Кто ведет по умолчанию</label><select id="hLeader"></select>
+  <label>Формат сообщения для бота</label>
+  <select id="hType">
+    <option value="plain">Обычная горница</option>
+    <option value="cathedral">Кафедральная</option>
+    <option value="women">Женская горница</option>
+  </select>
+  <div class="row" style="margin-top:var(--s3)">
+    <button type="submit">Сохранить</button>
+    <button type="button" class="sec" id="hCancel">Отмена</button>
+  </div>
+  <div style="margin-top:var(--s3)"><button type="button" class="danger" id="hDel">Удалить горницу</button></div>
+</form></dialog>
+
+<dialog id="dlgPerson"><form method="dialog" id="fPerson">
+  <h3 id="pTitle">Новый человек</h3>
+  <label>Имя</label><input type="text" id="pFirst" required>
+  <label>Фамилия</label><input type="text" id="pLast">
+  <label>Ник в Telegram</label><input type="text" id="pTg" placeholder="@ник">
+  <label>Ходит в горницы</label><div id="pHorns"></div>
+  <div class="row" style="margin-top:var(--s3)">
+    <button type="submit">Сохранить</button>
+    <button type="button" class="sec" id="pCancel">Отмена</button>
+  </div>
+  <div style="margin-top:var(--s3)"><button type="button" class="danger" id="pDel">Удалить человека</button></div>
+</form></dialog>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* Общая база в Supabase. Доступ к базе церкви — по секретной ссылке (?c=токен).
+   На устройстве хранятся только черновики отметок и список открытых церквей. */
+const SB='https://voosnjkuchqrrczguqut.supabase.co';
+const SBKEY='sb_publishable_TYrVskTFiP-DB_vz-m9CCA_Fhp2sauc';
+const LS='lyubov-hristova-stat-v2';
+const MONTHS=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const TYPES={plain:'Обычная',cathedral:'Кафедральная',women:'Женская'};
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('show'),ms||1800)}
+
+let S=(()=>{let d={};try{d=JSON.parse(localStorage.getItem(LS))||{}}catch(e){}
+  return {known:d.known||[],token:d.token||'',cur:d.cur||'',draft:d.draft||{},church:null,horns:[],people:[]}})();
+const save=()=>localStorage.setItem(LS,JSON.stringify({known:S.known,token:S.token,cur:S.cur,draft:S.draft}));
+
+async function api(fn,args){
+  const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:SBKEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+  const t=await r.text();
+  if(!r.ok){let m=t;try{m=JSON.parse(t).message}catch(e){}throw new Error(m)}
+  return t?JSON.parse(t):null;
+}
+async function run(f){ // любое изменение базы: сохранить, перечитать, перерисовать
+  try{await f();await reload();render()}
+  catch(e){console.error(e);toast(/limit/.test(e.message)?'В базе уже 500 человек':'Не сохранилось. Проверьте интернет',3000);reload().then(render).catch(()=>{})}
+}
+async function reload(){
+  const d=await api('church_load',{p_token:S.token});
+  if(!d)throw new Error('bad token');
+  S.church=d.church;S.horns=d.horns;S.people=d.people;
+  if(!S.horns.some(h=>h.id===S.cur))S.cur=S.horns[0]?S.horns[0].id:'';
+  const k=S.known.find(x=>x.token===S.token);
+  if(k)k.name=S.church.name;else S.known.push({name:S.church.name,token:S.token});
+  save();
+}
+const shareLink=t=>location.origin+location.pathname+'?c='+(t||S.token);
+
+const horn=()=>S.horns.find(h=>h.id===S.cur);
+const full=p=>(p.first+' '+(p.last||'')).trim();
+const pad=n=>String(n).padStart(2,'0');
+const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1)+'-'+pad(t.getDate())};
+const effDate=d=>(d.dateManual&&d.date)?d.date:todayISO();
+const DAYS=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+function tickClock(){
+  const t=new Date(),c=$('clock');
+  if(c)c.textContent=t.getDate()+' '+MONTHS[t.getMonth()]+' '+t.getFullYear()+', '+DAYS[t.getDay()]+' · '+pad(t.getHours())+':'+pad(t.getMinutes())+':'+pad(t.getSeconds());
+  if(window._day&&window._day!==todayISO()){window._day=todayISO();if(S.church)render()}
+  window._day=window._day||todayISO();
+}
+function draft(){ // черновик отчета по текущей горнице (хранится только на этом устройстве)
+  const h=S.cur;
+  if(!S.draft[h])S.draft[h]={dateManual:false,leader:(horn()||{}).leader||'',sel:[],online:[],onlyTotal:false,total:'',showTotal:true,oneLine:false,q:''};
+  const d=S.draft[h];if(!d.online)d.online=[];
+  const ids=new Set(S.people.map(p=>p.id)); // убрать удаленных из базы
+  d.sel=d.sel.filter(x=>ids.has(x));d.online=d.online.filter(x=>ids.has(x));
+  return d;
+}
+function plural(n){
+  const a=n%100,b=n%10;
+  return (a>=11&&a<=14)?'человек':b===1?'человек':(b>=2&&b<=4)?'человека':'человек';
+}
+function dateOut(iso,type){
+  const [y,m,d]=iso.split('-').map(Number);
+  if(type==='cathedral')return pad(d)+'.'+pad(m);
+  return d+' '+MONTHS[m-1];
+}
+function build(withOnline){
+  const h=horn(),d=draft();
+  const names=d.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(full);
+  const sep=d.oneLine?' ':'\n';
+  const n=(h.type==='cathedral'&&d.onlyTotal)?(parseInt(d.total)||0):names.length;
+  const parts=[];
+  const dt=dateOut(effDate(d),h.type),ld=d.leader.trim();
+  if(h.type==='plain')parts.push(dt+(ld?' '+ld:''));
+  else if(h.type==='cathedral')parts.push('Кафедра '+dt+(ld&&!d.onlyTotal?' лидер '+ld:''));
+  else parts.push('Женская горница '+dt+(ld?' Проповедник: '+ld:''));
+  if(!(h.type==='cathedral'&&d.onlyTotal)){
+    names.forEach((x,i)=>parts.push(h.type==='cathedral'?x:(i+1)+'. '+x));
+  }
+  if(withOnline){
+    const on=d.sel.filter(id=>d.online.includes(id)).map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(full);
+    if(on.length)parts.push('Онлайн: '+on.join(', '));
+  }
+  if(d.showTotal||(h.type==='cathedral'&&d.onlyTotal))parts.push('Итого: '+n+' '+plural(n));
+  return parts.join(sep);
+}
+
+function normTg(t){return (t||'').trim().replace(/^@/,'').toLowerCase()}
+function norm(s){return s.toLowerCase().replace(/ё/g,'е')}
+function match(p,q){
+  q=norm(q).trim();if(!q)return 0;
+  const f=norm(p.first),l=norm(p.last||''),fl=f+' '+l,lf=l+' '+f,tg=normTg(p.tg);
+  if(tg&&(tg.startsWith(q.replace(/^@/,''))))return 2;
+  if(f.startsWith(q))return 1;
+  if(fl.startsWith(q)||lf.startsWith(q))return 1;
+  if(l.startsWith(q))return 2;
+  return q.split(/\s+/).every(t=>fl.includes(t))?3:-1;
+}
+
+/* экран выбора церкви */
+function showStart(msg){
+  document.body.classList.add('nochurch');
+  $('start').hidden=false;
+  $('startMsg').textContent=msg||'';
+  $('startBack').hidden=!S.church;
+  $('startKnown').innerHTML=S.known.filter(k=>k.token!==S.token||!S.church).map(k=>`<button class="sec" data-k="${esc(k.token)}">${esc(k.name)}</button>`).join('');
+  $('startKnown').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>openChurch(b.dataset.k));
+  $('city').value='';
+}
+function hideStart(){document.body.classList.remove('nochurch');$('start').hidden=true}
+async function openChurch(token){
+  const prev=S.token;S.token=token;
+  try{await reload();history.replaceState(null,'','?c='+token);hideStart();render()}
+  catch(e){
+    S.token=prev;
+    if(/bad token/.test(e.message)){S.known=S.known.filter(k=>k.token!==token);save();showStart('Ссылка не подходит. Попросите новую у того, кто вам ее дал.')}
+    else showStart('Нет связи с базой. Проверьте интернет и обновите страницу.');
+  }
+}
+$('cityGo').onclick=async()=>{
+  const name=$('city').value.trim();if(!name){$('city').focus();return}
+  $('cityGo').disabled=true;
+  try{const c=await api('church_create',{p_name:name});await openChurch(c.token);toast('База «'+c.name+'» создана. Ссылку для доступа найдете внизу',3500)}
+  catch(e){$('startMsg').textContent='Не получилось создать. Проверьте интернет.'}
+  $('cityGo').disabled=false;
+};
+$('startBack').onclick=()=>{hideStart();render()};
+
+let popId=null;
+function render(){
+  $('churchName').textContent=S.church.name;
+  $('known').innerHTML=S.known.filter(k=>k.token!==S.token).map(k=>`<button class="sec" data-k="${esc(k.token)}">Перейти: ${esc(k.name)}</button>`).join('');
+  $('known').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>openChurch(b.dataset.k));
+  renderOld();
+
+  $('chips').innerHTML=S.horns.map(h=>`<button class="chip ${h.id===S.cur?'on':''}" data-h="${h.id}">${esc(h.name)}</button>`).join('')
+    +'<button class="chip add" id="addHorn">+ горница</button>';
+  document.querySelectorAll('.chip[data-h]').forEach(b=>b.onclick=()=>{S.cur=b.dataset.h;save();render()});
+  $('addHorn').onclick=()=>openHorn();
+  const h=horn();
+  $('cfg').hidden=!h;
+  $('curName').textContent=S.church.name+(h?' · '+h.name:'');
+  if(!h){$('app').innerHTML='<div class="card"><h3>Пока нет ни одной горницы</h3><p class="mut">Нажмите «+ горница» выше и добавьте первую.</p></div>';return}
+  $('cfg').onclick=()=>openHorn(horn());
+
+  const d=draft();
+  const mine=S.people.filter(p=>p.horns.includes(h.id)).sort((a,b)=>full(a).localeCompare(full(b),'ru'));
+  if(d.leader&&!mine.some(p=>full(p)===d.leader)){d.leader='';save()} // ведущий — только из базы этой горницы
+  const open=d.listOpen!==false;
+  const q=d.q;
+  let shownMine=mine,others=[];
+  if(q.trim()){
+    shownMine=mine.map(p=>[p,match(p,q)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+    others=S.people.filter(p=>!p.horns.includes(h.id)).map(p=>[p,match(p,q)]).filter(x=>x[1]>=0).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  }
+  const row=(p,other)=>`<div class="person ${d.sel.includes(p.id)?'sel':''} ${p.id===popId?'pop':''}" data-p="${p.id}" data-o="${other?1:0}">
+      <input type="checkbox" ${d.sel.includes(p.id)?'checked':''} tabindex="-1">
+      <span class="n">${esc(full(p))}${p.tg?` <span class="tag">@${esc(p.tg)}</span>`:''}${other?` <span class="tag">· ${esc(S.horns.filter(x=>p.horns.includes(x.id)).map(x=>x.name).join(', ')||'без горницы')}</span>`:''}</span>
+      ${d.sel.includes(p.id)?`<button class="link ${d.online.includes(p.id)?'onl':''}" data-on="${p.id}">${d.online.includes(p.id)?'● онлайн':'○ онлайн'}</button>`:''}<button class="link" data-e="${p.id}">изм.</button></div>`;
+
+  $('app').innerHTML=`
+  <div class="card">
+    <div class="row">
+      <div><label>Дата</label><div class="datebox"><button type="button" class="datebtn" id="dateBtn">${effDate(d).split('-').reverse().join('.')}<span>📅</span></button><input type="date" id="date" value="${effDate(d)}" tabindex="-1"></div>${d.dateManual?'<button class="link" id="dateAuto">вернуть сегодняшнюю</button>':'<span class="mut">сегодня, обновляется само</span>'}</div>
+      <div><label>${h.type==='women'?'Проповедник':'Кто вел'}</label>
+        <select id="leaderSel">
+          <option value="">— не указан —</option>
+          ${mine.map(p=>`<option value="${esc(full(p))}" ${d.leader===full(p)?'selected':''}>${esc(full(p))}</option>`).join('')}
+        </select>
+        ${mine.length?'':'<p class="mut" style="margin:var(--s2) 0 0">В базе этой горницы пока никого нет</p>'}</div>
+    </div>
+  </div>
+
+  ${h.type==='cathedral'?`<div class="card"><label class="check"><input type="checkbox" id="onlyTotal" ${d.onlyTotal?'checked':''}> Только общее количество (без списка)</label>
+    ${d.onlyTotal?`<input type="number" id="total" min="0" inputmode="numeric" placeholder="Сколько человек" value="${esc(d.total)}">`:''}</div>`:''}
+
+  ${(h.type==='cathedral'&&d.onlyTotal)?'':`
+  <div class="card">
+    <div class="lh" id="toggleList"><h3 style="margin:0">Кто пришел · ${d.sel.length}</h3><span class="arr">${open?'▴':'▾'}</span></div>
+    ${!open?`<div class="pills">${d.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(p=>`<span class="pill">${esc(full(p))}</span>`).join('')||'<span class="mut">никто не отмечен, нажмите, чтобы раскрыть список</span>'}</div>`:`
+    <input type="text" id="q" style="margin-top:var(--s3)" placeholder="Поиск: имя, а если не нашли, фамилия" value="${esc(q)}" autocomplete="off">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:var(--s3) 0 var(--s2)">
+      <span class="cnt">Отмечено: ${d.sel.length}</span>
+      <span><button class="link" id="clearSel">снять все</button> <button class="link" id="newP">+ новый человек</button></span>
+    </div>
+    ${shownMine.map(p=>row(p,false)).join('')||(mine.length?'':'<p class="mut">В этой горнице пока никого нет. Нажмите «+ новый человек» или загрузите список ниже.</p>')}
+    ${others.length?`<h3 style="margin-top:var(--s3)">Из других горниц (нажмите, чтобы добавить сюда)</h3>${others.map(p=>row(p,true)).join('')}`:''}
+    ${q.trim()&&!shownMine.length&&!others.length?'<p class="mut">Никого не найдено. Нажмите «+ новый человек».</p>':''}
+    <details style="margin-top:var(--s3)"><summary class="mut">Загрузить список людей в эту горницу</summary>
+      <textarea id="bulk" rows="5" placeholder="По одному человеку на строку:&#10;@ник Анна Иванова&#10;Петр Смирнов"></textarea>
+      <button class="sec" id="bulkBtn" style="margin-top:var(--s2)">Добавить</button></details>`}
+  </div>`}
+
+  <div class="card">
+    <h3>Готовый отчет</h3>
+    <label class="check"><input type="checkbox" id="showTotal" ${d.showTotal?'checked':''}> Строка «Итого»</label>
+    <label class="check"><input type="checkbox" id="oneLine" ${d.oneLine?'checked':''}> В одну строку</label>
+    <div id="outs"></div>
+    <div style="margin-top:var(--s3)"><button class="sec" id="reset">Очистить все</button></div>
+    <p class="mut">Вставьте скопированный текст в топик «Статистика посещений».</p>
+  </div>`;
+  refreshOut();
+  wire();
+  popId=null;
+}
+function refreshOut(){
+  const o=$('outs');if(!o)return;
+  const d=draft(),hasOn=d.sel.some(id=>d.online.includes(id));
+  const block=(title,txt,i)=>`${title?`<label>${title}</label>`:''}<div class="out">${esc(txt)}</div>
+    <div style="margin:var(--s2) 0 var(--s3)"><button data-copy="${i}">Скопировать</button></div>`;
+  o.innerHTML=hasOn?block('Без пометки об онлайне',build(false),0)+block('С пометкой, кто был онлайн',build(true),1)
+                   :block('',build(false),0);
+  o.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(build(b.dataset.copy==='1')));
+}
+async function copyText(t,msg){
+  try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove()}
+  toast(msg||'Скопировано');
+}
+function parseLine(l){ // «@ник Имя Фамилия» или «Имя Фамилия»
+  let tg='';const m=l.match(/^@(\S+)\s*(.*)$/);
+  if(m){tg=m[1];l=m[2].trim()}
+  const t=l.split(/\s+/).filter(Boolean);
+  return {first:t[0]||tg,last:t.slice(1).join(' '),tg};
+}
+
+function wire(){
+  const d=draft(),h=horn();
+  $('dateBtn').onclick=()=>{const i=$('date');try{i.showPicker()}catch(e){i.focus();i.click()}};
+  $('date').onchange=e=>{if(e.target.value){d.date=e.target.value;d.dateManual=true;save();render()}};
+  const da=$('dateAuto');if(da)da.onclick=()=>{d.dateManual=false;save();render()};
+  $('leaderSel').onchange=e=>{d.leader=e.target.value;save();render()};
+  const ot=$('onlyTotal');if(ot)ot.onchange=e=>{d.onlyTotal=e.target.checked;save();render()};
+  const tt=$('total');if(tt)tt.oninput=e=>{d.total=e.target.value;save();refreshOut()};
+  $('showTotal').onchange=e=>{d.showTotal=e.target.checked;save();refreshOut()};
+  $('oneLine').onchange=e=>{d.oneLine=e.target.checked;save();refreshOut()};
+  $('reset').onclick=()=>{if(confirm('Очистить отметки и ведущего?')){delete S.draft[S.cur];save();render()}};
+  const tl=$('toggleList');if(tl)tl.onclick=()=>{d.listOpen=d.listOpen===false;save();render()};
+  const q=$('q');
+  if(q){
+    q.oninput=e=>{d.q=e.target.value;save();const pos=e.target.selectionStart;render();const nq=$('q');nq.focus();nq.setSelectionRange(pos,pos)};
+    $('clearSel').onclick=()=>{d.sel=[];d.online=[];save();render()};
+    $('newP').onclick=()=>openPerson(null,d.q);
+    $('bulkBtn').onclick=()=>{
+      const items=$('bulk').value.split('\n').map(x=>x.trim()).filter(Boolean).map(parseLine).filter(x=>x.first);
+      if(!items.length)return;
+      run(async()=>{const r=await api('people_bulk_add',{p_token:S.token,p_horn:h.id,p_items:items});
+        toast('Добавлено: '+r.added+(r.existing?', уже были в базе: '+r.existing:''),3000)});
+    };
+    document.querySelectorAll('.person').forEach(el=>{
+      el.onclick=ev=>{
+        const id=el.dataset.p;
+        if(ev.target.dataset.e){openPerson(S.people.find(p=>p.id===ev.target.dataset.e));return}
+        if(ev.target.dataset.on){const k=d.online.indexOf(id);if(k>=0)d.online.splice(k,1);else d.online.push(id);save();render();return}
+        const p=S.people.find(x=>x.id===id);
+        const i=d.sel.indexOf(id);
+        if(i>=0){d.sel.splice(i,1);d.online=d.online.filter(x=>x!==id)}else{d.sel.push(id);popId=id}
+        if(el.dataset.o==='1'){ // человек из другой горницы: записываем его и сюда
+          d.q='';save();p.horns=[...p.horns,h.id];render();
+          run(()=>api('person_upsert',{p_token:S.token,p_id:p.id,p_first:p.first,p_last:p.last,p_tg:p.tg,p_horns:p.horns}));
+          return;
+        }
+        save();render();
+      };
+    });
+  }
+}
+
+/* горница: создание/правка */
+let editHorn=null;
+function openHorn(h){
+  editHorn=h||null;
+  $('hTitle').textContent=h?'Настройки горницы':'Новая горница';
+  $('hName').value=h?h.name:'';$('hType').value=h?h.type:'plain';
+  $('hLeader').innerHTML='<option value="">— не указан —</option>'+S.people.filter(p=>h&&p.horns.includes(h.id)).sort((a,b)=>full(a).localeCompare(full(b),'ru')).map(p=>`<option value="${esc(full(p))}">${esc(full(p))}</option>`).join('');
+  $('hLeader').value=h&&h.leader?h.leader:'';
+  $('hDel').style.display=h?'':'none';
+  $('dlgHorn').showModal();
+}
+$('hCancel').onclick=()=>$('dlgHorn').close();
+$('fHorn').onsubmit=()=>{
+  const name=$('hName').value.trim();if(!name)return;
+  const h=editHorn;
+  run(async()=>{
+    const id=await api('horn_upsert',{p_token:S.token,p_id:h?h.id:null,p_name:name,p_type:$('hType').value,p_leader:$('hLeader').value});
+    if(!h&&id){S.cur=id;save()}
+    toast('Сохранено');
+  });
+};
+$('hDel').onclick=()=>{
+  if(!confirm('Удалить горницу «'+editHorn.name+'» для всех? Люди останутся в базе.'))return;
+  const id=editHorn.id;$('dlgHorn').close();
+  run(async()=>{await api('horn_delete',{p_token:S.token,p_id:id});delete S.draft[id];toast('Горница удалена')});
+};
+
+/* человек */
+let editP=null;
+function openPerson(p,prefill){
+  editP=p||null;
+  $('pTitle').textContent=p?'Изменить':'Новый человек';
+  let f='',l='';
+  if(p){f=p.first;l=p.last||''}
+  else if(prefill){const t=prefill.trim().split(/\s+/);f=t[0]||'';l=t.slice(1).join(' ')}
+  $('pFirst').value=f;$('pLast').value=l;$('pTg').value=p&&p.tg?'@'+p.tg:'';
+  const cur=p?p.horns:[S.cur];
+  $('pHorns').innerHTML=S.horns.map(h=>`<label class="check"><input type="checkbox" value="${h.id}" ${cur.includes(h.id)?'checked':''}> ${esc(h.name)}</label>`).join('');
+  $('pDel').style.display=p?'':'none';
+  $('dlgPerson').showModal();
+}
+$('pCancel').onclick=()=>$('dlgPerson').close();
+$('fPerson').onsubmit=()=>{
+  const first=$('pFirst').value.trim();if(!first)return;
+  const horns=[...$('pHorns').querySelectorAll('input:checked')].map(i=>i.value);
+  const last=$('pLast').value.trim(),tg=normTg($('pTg').value),p=editP;
+  if(!p){ // защита от дублей
+    const ex=S.people.find(x=>(tg&&normTg(x.tg)===tg)||norm(full(x))===norm((first+' '+last).trim()));
+    if(ex&&!confirm(full(ex)+' уже есть в базе. Все равно добавить еще одного?'))return;
+  }
+  run(async()=>{
+    const id=await api('person_upsert',{p_token:S.token,p_id:p?p.id:null,p_first:first,p_last:last,p_tg:tg,p_horns:horns});
+    if(!p&&id&&horns.includes(S.cur)){draft().sel.push(id);draft().q='';save()}
+    toast('Сохранено');
+  });
+};
+$('pDel').onclick=()=>{
+  if(!confirm('Удалить '+full(editP)+' из базы совсем? Это увидят все.'))return;
+  const id=editP.id;$('dlgPerson').close();
+  run(async()=>{await api('person_delete',{p_token:S.token,p_id:id});toast('Удалено')});
+};
+
+/* перенос людей из старой версии (хранилась только в браузере) */
+const OLD='lyubov-hristova-stat-v1';
+function oldData(){try{const d=JSON.parse(localStorage.getItem(OLD));if(d&&d.horns&&d.people&&!d.moved)return d}catch(e){}return null}
+function renderOld(){
+  const o=oldData(),box=$('oldBox');
+  if(!o){box.innerHTML='';return}
+  const groups=o.horns.map(h=>({h,people:o.people.filter(p=>(p.horns||[]).includes(h.id))})).filter(g=>g.people.length);
+  if(!groups.length){box.innerHTML='';return}
+  const opt=g=>{const m=S.horns.find(x=>norm(x.name)===norm(g.h.name));
+    return S.horns.map(x=>`<option value="${x.id}" ${m&&m.id===x.id?'selected':''}>${esc(x.name)}</option>`).join('')
+      +`<option value="new" ${m?'':'selected'}>создать «${esc(g.h.name)}»</option><option value="">не переносить</option>`};
+  box.innerHTML=`<h3 style="margin-top:var(--s4)">Люди из старой версии</h3>
+    <p class="mut" style="margin-top:0">На этом устройстве остались люди, внесенные до общей базы. Выберите, в какую горницу их перенести. Повторы программа пропустит.</p>
+    ${groups.map((g,i)=>`<label>${esc(g.h.name)} · ${g.people.length}</label><select data-g="${i}">${opt(g)}</select>`).join('')}
+    <button id="oldGo" style="width:100%;margin-top:var(--s3)">Перенести в базу «${esc(S.church.name)}»</button>
+    <button class="link" id="oldSkip">больше не предлагать</button>`;
+  $('oldSkip').onclick=()=>{o.moved=true;localStorage.setItem(OLD,JSON.stringify(o));renderOld()};
+  $('oldGo').onclick=()=>run(async()=>{
+    let added=0,existing=0;
+    for(const sel of box.querySelectorAll('select[data-g]')){
+      const g=groups[+sel.dataset.g];let target=sel.value;if(!target)continue;
+      if(target==='new')target=await api('horn_upsert',{p_token:S.token,p_id:null,p_name:g.h.name,p_type:g.h.type||'plain',p_leader:g.h.leader||''});
+      const r=await api('people_bulk_add',{p_token:S.token,p_horn:target,p_items:g.people.map(p=>({first:p.first,last:p.last||'',tg:p.tg||''}))});
+      added+=r.added;existing+=r.existing;
+    }
+    o.moved=true;localStorage.setItem(OLD,JSON.stringify(o));
+    toast('Перенесено новых: '+added+', уже были: '+existing,3500);
+  });
+}
+
+/* церковь: ссылка и переключение */
+$('shareBtn').onclick=()=>copyText(shareLink(),'Ссылка скопирована. Отправьте ее тем, кто ведет отчеты');
+$('newChurch').onclick=()=>showStart();
+
+/* свежие данные, когда возвращаешься на вкладку (другие люди могли что-то добавить) */
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&S.church&&!document.querySelector('dialog[open]'))
+    reload().then(render).catch(()=>{});
+});
+
+(function init(){
+  const p=new URLSearchParams(location.search).get('c');
+  const t=p||S.token;
+  tickClock();setInterval(tickClock,1000);
+  if(t)openChurch(t);else showStart();
+})();
+</script>
+</body>
+</html>
