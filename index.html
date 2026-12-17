@@ -48,7 +48,7 @@
   button.link{font-family:"Manrope",sans-serif;letter-spacing:.04em;background:none;color:var(--acc);min-height:var(--s5);padding:0 var(--s2);text-decoration:none;font-size:var(--t1);box-shadow:none;font-weight:500}
   button.link.onl{background:rgba(255,111,183,.2);border-radius:999px;color:#fff;min-height:var(--s4)}
   .datebox{position:relative}
-  .datebox input{position:absolute;left:0;bottom:0;width:100%;height:100%;opacity:0;pointer-events:none}
+  .datebox input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;z-index:2;cursor:pointer;font-size:16px;-webkit-appearance:none;appearance:none}
   .datebtn{width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;min-height:var(--s6);padding:0 var(--s4);border:1px solid var(--line);border-radius:var(--s3);background:rgba(255,255,255,.05);color:var(--ink);font-family:"Manrope",sans-serif;font-size:var(--tb);font-weight:500;letter-spacing:.04em;box-shadow:none}
   .card:has(#cfg){position:relative}
   .top{min-height:var(--s5);display:flex;align-items:center;margin:calc(-1*var(--s3)) 0 var(--s4)}
@@ -315,7 +315,7 @@ function render(){
   $('app').innerHTML=`
   <div class="card">
     <div class="row">
-      <div><label>Дата</label><div class="datebox"><button type="button" class="datebtn" id="dateBtn">${effDate(d).split('-').reverse().join('.')}<span>📅</span></button><input type="date" id="date" value="${effDate(d)}" tabindex="-1"></div>${d.dateManual?'<button class="link" id="dateAuto">вернуть сегодняшнюю</button>':'<span class="mut">сегодня, обновляется само</span>'}</div>
+      <div><label>Дата</label><div class="datebox"><button type="button" class="datebtn" id="dateBtn">${effDate(d).split('-').reverse().join('.')}<span>📅</span></button><input type="date" id="date" value="${effDate(d)}" aria-label="Выбрать дату"></div>${d.dateManual?'<button class="link" id="dateAuto">вернуть сегодняшнюю</button>':'<span class="mut">сегодня, обновляется само</span>'}</div>
       <div><label>${h.type==='women'?'Проповедник':'Кто вел'}</label>
         <select id="leaderSel">
           <option value="">— не указан —</option>
@@ -379,8 +379,15 @@ function parseLine(l){ // «@ник Имя Фамилия» или «Имя Фа
 
 function wire(){
   const d=draft(),h=horn();
-  $('dateBtn').onclick=()=>{const i=$('date');try{i.showPicker()}catch(e){i.focus();i.click()}};
-  $('date').onchange=e=>{if(e.target.value){d.date=e.target.value;d.dateManual=true;save();render()}};
+  // поле даты лежит прозрачным поверх кнопки: на телефоне нажатие сразу открывает родной календарь
+  const di=$('date');let dPend=false;
+  if(matchMedia('(pointer:fine)').matches)di.onclick=()=>{try{di.showPicker()}catch(e){}};
+  const dSet=()=>{const v=di.value;if(!v||v===effDate(d))return;d.date=v;d.dateManual=true;save();dPend=true;
+    $('dateBtn').firstChild.textContent=v.split('-').reverse().join('.');refreshOut();
+    if(document.activeElement!==di){dPend=false;setTimeout(render,50)}};
+  di.onchange=dSet;di.oninput=dSet;
+  // перерисовываем экран, только когда календарь закрыт, иначе он слетает
+  di.onblur=()=>{if(dPend){dPend=false;setTimeout(render,50)}};
   const da=$('dateAuto');if(da)da.onclick=()=>{d.dateManual=false;save();render()};
   $('leaderSel').onchange=e=>{d.leader=e.target.value;save();render()};
   const ot=$('onlyTotal');if(ot)ot.onchange=e=>{d.onlyTotal=e.target.checked;save();render()};
@@ -518,7 +525,7 @@ $('newChurch').onclick=()=>showStart();
 
 /* свежие данные, когда возвращаешься на вкладку (другие люди могли что-то добавить) */
 document.addEventListener('visibilitychange',()=>{
-  if(document.visibilityState==='visible'&&S.church&&!document.querySelector('dialog[open]'))
+  if(document.visibilityState==='visible'&&S.church&&!document.querySelector('dialog[open]')&&document.activeElement?.id!=='date')
     reload().then(render).catch(()=>{});
 });
 
