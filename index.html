@@ -123,6 +123,7 @@
     <option value="cathedral">Кафедральная</option>
     <option value="women">Женская горница</option>
   </select>
+  <label class="check" style="margin-top:var(--s3)"><input type="checkbox" id="hTg"> Ники в отчете (@ник после имени)</label>
   <div class="row" style="margin-top:var(--s3)">
     <button type="submit">Сохранить</button>
     <button type="button" class="sec" id="hCancel">Отмена</button>
@@ -214,11 +215,13 @@ function dateOut(iso,type){
 }
 function build(withOnline){
   const h=horn(),d=draft();
-  const names=d.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(full);
+  const nm=h.show_tg?(p=>full(p)+(p.tg?' @'+p.tg:'')):full;
+  const names=d.sel.map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(nm);
   const sep=d.oneLine?' ':'\n';
   const n=(h.type==='cathedral'&&d.onlyTotal)?(parseInt(d.total)||0):names.length;
   const parts=[];
-  const dt=dateOut(effDate(d),h.type),ld=d.leader.trim();
+  const dt=dateOut(effDate(d),h.type);let ld=d.leader.trim();
+  if(h.show_tg&&ld){const lp=S.people.find(p=>p.horns.includes(h.id)&&full(p)===ld&&p.tg);if(lp)ld+=' @'+lp.tg}
   if(h.type==='plain')parts.push(dt+(ld?' '+ld:''));
   else if(h.type==='cathedral')parts.push('Кафедра '+dt+(ld&&!d.onlyTotal?' лидер '+ld:''));
   else parts.push('Женская горница '+dt+(ld?' Проповедник: '+ld:''));
@@ -226,7 +229,7 @@ function build(withOnline){
     names.forEach((x,i)=>parts.push(h.type==='cathedral'?x:(i+1)+'. '+x));
   }
   if(withOnline){
-    const on=d.sel.filter(id=>d.online.includes(id)).map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(full);
+    const on=d.sel.filter(id=>d.online.includes(id)).map(id=>S.people.find(p=>p.id===id)).filter(Boolean).map(nm);
     if(on.length)parts.push('Онлайн: '+on.join(', '));
   }
   if(d.showTotal||(h.type==='cathedral'&&d.onlyTotal))parts.push('Итого: '+n+' '+plural(n));
@@ -421,6 +424,7 @@ function openHorn(h){
   $('hName').value=h?h.name:'';$('hType').value=h?h.type:'plain';
   $('hLeader').innerHTML='<option value="">— не указан —</option>'+S.people.filter(p=>h&&p.horns.includes(h.id)).sort((a,b)=>full(a).localeCompare(full(b),'ru')).map(p=>`<option value="${esc(full(p))}">${esc(full(p))}</option>`).join('');
   $('hLeader').value=h&&h.leader?h.leader:'';
+  $('hTg').checked=h?!!h.show_tg:S.horns.some(x=>x.show_tg);
   $('hDel').style.display=h?'':'none';
   $('dlgHorn').showModal();
 }
@@ -429,7 +433,7 @@ $('fHorn').onsubmit=()=>{
   const name=$('hName').value.trim();if(!name)return;
   const h=editHorn;
   run(async()=>{
-    const id=await api('horn_upsert',{p_token:S.token,p_id:h?h.id:null,p_name:name,p_type:$('hType').value,p_leader:$('hLeader').value});
+    const id=await api('horn_upsert',{p_token:S.token,p_id:h?h.id:null,p_name:name,p_type:$('hType').value,p_leader:$('hLeader').value,p_show_tg:$('hTg').checked});
     if(!h&&id){S.cur=id;save()}
     toast('Сохранено');
   });
